@@ -12,7 +12,7 @@ function fetchContacts() {
                 reject("Failed to fetch contacts!");
             }
 
-        }, 1000);
+        }, 1);
 
     });
 
