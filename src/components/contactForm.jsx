@@ -1,36 +1,48 @@
-import { useRef } from 'react';
-
-function ContactForm() {
-
-    const nameRef = useRef(null);
-    const emailRef = useRef(null);
-
+function ContactForm({
+    name,
+    setName,
+    email,
+    setEmail,
+    phone,
+    setPhone,
+    editingId,
+    loading,
+    onSubmit
+}) {
     return (
-        <div>
-            <h2>Add Contact</h2>
+        <form onSubmit={onSubmit}>
+            <h2>
+                {editingId !== null ? "Edit Contact" : "Add New Contact"}
+            </h2>
 
             <input
-                ref={nameRef}
                 type="text"
-                placeholder="Enter your name"
+                placeholder="Enter Name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
             />
-
-            <button onClick={() => nameRef.current.focus()}>
-                Focus Name
-            </button>
-
-            <br /><br />
 
             <input
-                ref={emailRef}
                 type="email"
-                placeholder="Enter your email"
+                placeholder="Enter Email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
             />
 
-            <button onClick={() => emailRef.current.focus()}>
-                Focus Email
+            <input
+                type="text"
+                placeholder="Enter Phone"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                required
+            />
+
+            <button type="submit" disabled={loading}>
+                {editingId !== null ? "Update Contact" : "Add Contact"}
             </button>
-        </div>
+        </form>
     );
 }
 
