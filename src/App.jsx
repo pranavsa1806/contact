@@ -131,6 +131,31 @@ function App() {
     setPhone("");
 }
 
+async function handleDelete(id) {
+    try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to delete contact");
+        }
+
+        setContacts((previousContacts) =>
+            previousContacts.filter((contact) => contact.id !== id)
+        );
+
+    } catch (error) {
+        setError(error.message);
+
+    } finally {
+        setLoading(false);
+    }
+}
+
     return (
         <div>
             <h1>Contact Management App</h1>
@@ -161,9 +186,10 @@ function App() {
             {error && <p>{error}</p>}
 
 <ContactList
-            contacts={contacts}
-            onEdit={handleEdit}
-        />
+    contacts={contacts}
+    onEdit={handleEdit}
+    onDelete={handleDelete}
+/>
 
     </div>
     );

@@ -1,4 +1,4 @@
-function ContactItem({ contact, onEdit }) {
+function ContactItem({ contact, onEdit, onDelete }) {
     return (
         <div>
             <h3>{contact.name}</h3>
@@ -8,6 +8,10 @@ function ContactItem({ contact, onEdit }) {
             <button onClick={() => onEdit(contact)}>
                 Edit
             </button>
+
+            <button onClick={() => onDelete(contact.id)}>
+    Delete
+</button>
         </div>
     );
 }
