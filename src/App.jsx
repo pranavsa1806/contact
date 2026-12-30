@@ -124,6 +124,13 @@ function App() {
         setPhone(contact.phone);
     }
 
+    function handleAddNew() {
+    setEditingId(null);
+    setName("");
+    setEmail("");
+    setPhone("");
+}
+
     return (
         <div>
             <h1>Contact Management App</h1>
@@ -131,6 +138,10 @@ function App() {
             <button onClick={getContacts} disabled={loading}>
                 Load Contacts
             </button>
+
+            <button onClick={handleAddNew}>
+    Add New Contact
+</button>
 
             {/* Reusable Contact Form */}
             <ContactForm
