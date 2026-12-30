@@ -1,5 +1,7 @@
 
 import { useState } from 'react';
+import ContactForm from './components/ContactForm';
+import ContactList from './components/ContactList';
 
 const API_URL = "https://jsonplaceholder.typicode.com/users";
 
@@ -12,10 +14,10 @@ function App() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
+    const [editingId, setEditingId] = useState(null);
 
-    // GET 
+    // GET - Retrieve contacts
     async function getContacts() {
-
         try {
             setLoading(true);
             setError("");
@@ -27,7 +29,6 @@ function App() {
             }
 
             const data = await response.json();
-
             setContacts(data);
 
         } catch (error) {
@@ -38,53 +39,89 @@ function App() {
         }
     }
 
-    // POST
+    // POST - Add a new contact
     async function handleSubmit(event) {
+    event.preventDefault();
 
-        event.preventDefault();
+    try {
+        setLoading(true);
+        setError("");
 
-        try {
-            setLoading(true);
-            setError("");
+        const contactData = {
+            name: name,
+            email: email,
+            phone: phone
+        };
 
-            const newContact = {
-                name: name,
-                email: email,
-                phone: phone
-            };
+        let response;
 
-            const response = await fetch(API_URL, {
+        if (editingId !== null) {
+
+            // PUT - Update existing contact
+            response = await fetch(`${API_URL}/${editingId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(contactData)
+            });
+
+        } else {
+
+            // POST - Add new contact
+            response = await fetch(API_URL, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify(newContact)
+                body: JSON.stringify(contactData)
             });
+        }
 
-            if (!response.ok) {
-                throw new Error("Failed to add contact");
-            }
+        if (!response.ok) {
+            throw new Error("Failed to save contact");
+        }
 
-            const data = await response.json();
+        const data = await response.json();
 
+        if (editingId !== null) {
+
+            // Update the existing contact in React state
+            setContacts((previousContacts) =>
+                previousContacts.map((contact) =>
+                    contact.id === editingId ? data : contact
+                )
+            );
+
+        } else {
+
+            // Add the new contact to React state
             setContacts((previousContacts) => [
                 ...previousContacts,
                 data
             ]);
-
-            console.log("Contact Added:", data);
-
-            
-            setName("");
-            setEmail("");
-            setPhone("");
-
-        } catch (error) {
-            setError(error.message);
-
-        } finally {
-            setLoading(false);
         }
+
+        // Clear form after submission
+        setName("");
+        setEmail("");
+        setPhone("");
+        setEditingId(null);
+
+    } catch (error) {
+        setError(error.message);
+
+    } finally {
+        setLoading(false);
+    }
+}
+
+    // Edit - Load selected contact into form
+    function handleEdit(contact) {
+        setEditingId(contact.id);
+        setName(contact.name);
+        setEmail(contact.email);
+        setPhone(contact.phone);
     }
 
     return (
@@ -95,55 +132,29 @@ function App() {
                 Load Contacts
             </button>
 
-            <form onSubmit={handleSubmit}>
-                <h2>Add New Contact</h2>
-
-                <input
-                    type="text"
-                    placeholder="Enter Name"
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    required
-                />
-
-                <input
-                    type="email"
-                    placeholder="Enter Email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    required
-                />
-
-                <input
-                    type="text"
-                    placeholder="Enter Phone"
-                    value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
-                    required
-                />
-
-                <button type="submit" disabled={loading}>
-                    Add Contact
-                </button>
-            </form>
+            {/* Reusable Contact Form */}
+            <ContactForm
+                name={name}
+                setName={setName}
+                email={email}
+                setEmail={setEmail}
+                phone={phone}
+                setPhone={setPhone}
+                editingId={editingId}
+                loading={loading}
+                onSubmit={handleSubmit}
+            />
 
             {loading && <p>Processing request...</p>}
 
             {error && <p>{error}</p>}
 
-            <div>
-                <h2>Contact List</h2>
+<ContactList
+            contacts={contacts}
+            onEdit={handleEdit}
+        />
 
-                {contacts.map((contact) => (
-                    <div key={contact.id}>
-                        <h3>{contact.name}</h3>
-                        <p>{contact.email}</p>
-                        <p>{contact.phone}</p>
-                    </div>
-                ))}
-            </div>
-
-        </div>
+    </div>
     );
 }
 
